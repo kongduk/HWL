@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import SessionProvider from "./util/SessionProvider";
+import Providers from "./util/Providers";
+import EmotionRegistry from "./util/EmotionRegistry";
+import Navbar from "./componenet/Navbar"; // Import Navbar
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,7 +28,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <SessionProvider>{children}</SessionProvider>
+        <EmotionRegistry>
+          <Providers>
+            <Navbar /> {/* Place Navbar here */}
+            {children}
+          </Providers>
+        </EmotionRegistry>
       </body>
     </html>
   );

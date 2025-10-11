@@ -1,11 +1,14 @@
-import Image from "next/image";
-import LoginBtn from "./util/LoginBtn";
-import styles from "./page.module.css";
+'use client';
+
+import AuthWrapper from "./componenet/AuthWrapper";
+import Layout from "./componenet/Layout";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-        <LoginBtn />
-    </div>
+    <main>
+      <Layout>
+        <AuthWrapper />
+      </Layout>
+    </main>
   );
 }
