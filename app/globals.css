@@ -1,13 +1,56 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --max-width: 1100px;
+  --border-radius: 8px;
+  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans);
+
+  /* Light Theme Colors */
+  --background-light: #f9fafb;
+  --foreground-light: #111827;
+  --card-background-light: #ffffff;
+  --primary-light: #3b82f6;
+  --primary-foreground-light: #ffffff;
+  --border-light: #e5e7eb;
+  --input-background-light: #ffffff;
+
+  /* Dark Theme Colors */
+  --background-dark: #111827;
+  --foreground-dark: #f9fafb;
+  --card-background-dark: #1f2937;
+  --primary-dark: #60a5fa;
+  --primary-foreground-dark: #111827;
+  --border-dark: #374151;
+  --input-background-dark: #374151;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--background-dark);
+    --foreground: var(--foreground-dark);
+    --card-background: var(--card-background-dark);
+    --primary: var(--primary-dark);
+    --primary-foreground: var(--primary-foreground-dark);
+    --border: var(--border-dark);
+    --input-background: var(--input-background-dark);
   }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: var(--background-light);
+    --foreground: var(--foreground-light);
+    --card-background: var(--card-background-light);
+    --primary: var(--primary-light);
+    --primary-foreground: var(--primary-foreground-light);
+    --border: var(--border-light);
+    --input-background: var(--input-background-light);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 html,
@@ -19,15 +62,7 @@ body {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+  font-family: var(--font-sans), sans-serif;
 }
 
 a {
@@ -35,8 +70,36 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* Base styles for buttons and inputs */
+button, input, textarea {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border);
+    background-color: var(--input-background);
+    color: var(--foreground);
+}
+
+button {
+    cursor: pointer;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+    transition: opacity 0.2s ease;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+textarea {
+    width: 100%;
+    min-height: 80px;
+    resize: vertical;
 }

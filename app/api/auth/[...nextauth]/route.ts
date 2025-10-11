@@ -1,9 +1,8 @@
 import NextAuth, { NextAuthOptions, User, Account } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { MongoDBAdapter } from "@next-auth/mongodb-adapter";
-import { connectDB as getMongoClient } from "@/app/util/database";
-import type { Session } from "next-auth";
-import type { JWT } from "next-auth/jwt";
+import { MongoDBAdapter } from "@auth/mongodb-adapter";
+import { clientPromise, getDb } from "@/app/util/database"; // Changed import
+import { ObjectId } from "mongodb";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -13,56 +12,105 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   secret: process.env.NEXTAUTH_SECRET,
-  adapter: MongoDBAdapter(getMongoClient),
+  adapter: MongoDBAdapter(clientPromise),
   session: {
     strategy: "jwt",
   },
-  debug: true,
   callbacks: {
     async jwt({ token, account, user }) {
-      if (account) {
-        token.accessToken = (account as Account).access_token;
-        token.refreshToken = (account as Account).refresh_token;
-        token.expires_at = (account as Account).expires_at;
+      // console.log('JWT callback: token (initial)', token); // Removed logging
+      // console.log('JWT callback: account', account); // Removed logging
+      // console.log('JWT callback: user', user); // Removed logging
+
+      // Initial sign in
+      if (account && user) {
+        token.id = user.id;
+        token.accessToken = account.access_token;
+        token.refreshToken = account.refresh_token;
+        token.expires_at = (account.expires_at ?? 0) * 1000;
+        token.email = user.email; // Ensure token.email is set
+        // Set initial values for new users
+        token.nickname = user.name; // Use Google name as initial nickname
+        token.grade = 1; // Default grade
+        token.class = 1; // Default class
+        token.isInitialized = false; // User needs to set up profile
+        // console.log('JWT callback: token (after initial sign-in)', token); // Removed logging
+        return token;
       }
-      if (user) {
-        token.id = (user as User).id;
+
+      // Return previous token if it has not expired yet
+      if (Date.now() < (token.expires_at as number)) {
+        // console.log('JWT callback: token (returning previous)', token); // Removed logging
+        return token;
       }
-      return token as JWT;
+
+      // Access token has expired, try to update it
+      try {
+        const response = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID as string,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET as string,
+            grant_type: "refresh_token",
+            refresh_token: token.refreshToken as string,
+          }),
+        });
+
+        const refreshedTokens = await response.json();
+
+        if (!response.ok) {
+          throw refreshedTokens;
+        }
+
+        const updatedToken = {
+          ...token,
+          accessToken: refreshedTokens.access_token,
+          expires_at: Date.now() + refreshedTokens.expires_in * 1000,
+          refreshToken: refreshedTokens.refresh_token ?? token.refreshToken, // Fall back to old refresh token
+        };
+        // console.log('JWT callback: token (after refresh)', updatedToken); // Removed logging
+        return updatedToken;
+      } catch (error) {
+        console.error("Error refreshing access token", error);
+        return { ...token, error: "RefreshAccessTokenError" as const };
+      }
     },
+
     async session({ session, token }) {
-      (session as Session).accessToken = token.accessToken;
-      (session as Session).refreshToken = token.refreshToken;
-      (session as Session).expires_at = token.expires_at;
-      if (token.id) {
-        (session as Session).user.id = token.id;
-      }
-      return session;
+        // console.log('Session callback: token', token); // Removed logging
+        if (token.email && session.user) {
+            const db = await getDb("user"); // Changed to use getDb
+            const userDoc = await db.collection("users").findOne({ email: token.email }); // Query by email
+            // console.log('Session callback: userDoc', userDoc); // Removed logging
+    
+            if (userDoc) {
+              session.user.id = userDoc._id.toString();
+              session.user.name = userDoc.name; // Ensure name is also passed
+              session.user.email = userDoc.email; // Ensure email is also passed
+              session.user.image = userDoc.image; // Ensure image is also passed
+              session.user.nickname = userDoc.name; // Initial nickname from Google name
+              session.user.grade = userDoc.grade;
+              session.user.class = userDoc.class;
+              session.user.isInitialized = userDoc.isInitialized;
+            }
+          }
+          
+          session.accessToken = token.accessToken;
+          session.error = token.error;
+          
+          // console.log('Session callback: final session', session); // Removed logging
+          return session;
     },
-    async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
-      console.log("Redirect callback:", { url, baseUrl });
+    
+    async redirect({ url, baseUrl }: { url:string; baseUrl:string }) {
       return url.startsWith(baseUrl) ? url : baseUrl;
-    },
-  },
-  logger: {
-    error(code: string | number, metadata: object | unknown) {
-      console.error(`NextAuth Error - Code: ${code}`, metadata);
-    },
-    warn(code: string | number) {
-      console.warn(`NextAuth Warning - Code: ${code}`);
-    },
-    debug(code: string | number, metadata: object | unknown) {
-      console.log(`NextAuth Debug - Code: ${code}`, metadata);
     },
   },
 };
 
-console.log("--- NextAuth Configuration ---");
-console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID ? "Loaded" : "Not Loaded");
-console.log("GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET ? "Loaded" : "Not Loaded");
-console.log("NEXTAUTH_URL:", process.env.NEXTAUTH_URL);
-console.log("--------------------------");
+const handler = NextAuth(authOptions);
 
-// Next.js 13 app router에서 route.ts는 메소드별 함수 export 필요
-export const GET = NextAuth(authOptions);
-export const POST = NextAuth(authOptions);
+export { handler as GET, handler as POST };
