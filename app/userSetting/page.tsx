@@ -70,7 +70,7 @@ const Message = styled.p`
 `;
 
 export default function UserSettingsPage() {
-  const { data: session, update } = useSession();
+  const { data: session, update, status } = useSession();
   const router = useRouter();
   const [nickname, setNickname] = useState(session?.user?.name || '');
   const [grade, setGrade] = useState(session?.user?.grade || 1);
@@ -79,14 +79,18 @@ export default function UserSettingsPage() {
   const [message, setMessage] = useState<{ text: string; type: string } | null>(null);
 
   useEffect(() => {
-    if (session) {
+    if (status === 'loading') {
+      return;
+    }
+
+    if (status === 'authenticated' && session) {
       setNickname(session.user?.name || '');
       setGrade(session.user?.grade || 1);
       setClassName(session.user?.class || 1);
-    } else {
-      router.push('/'); // Redirect to home if not logged in
+    } else if (status === 'unauthenticated') {
+      router.push('/');
     }
-  }, [session, router]);
+  }, [session, status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,8 +151,8 @@ export default function UserSettingsPage() {
           <Input
             id="grade"
             type="number"
-            value={grade}
-            onChange={(e) => setGrade(parseInt(e.target.value, 10))}
+            value={grade === null || isNaN(grade) ? '' : grade}
+            onChange={(e) => setGrade(e.target.value ? parseInt(e.target.value, 10) : 1)}
             min="1"
             max="6" // Assuming max 6 grades for elementary/middle school
             required
@@ -159,8 +163,8 @@ export default function UserSettingsPage() {
           <Input
             id="class"
             type="number"
-            value={className}
-            onChange={(e) => setClassName(parseInt(e.target.value, 10))}
+            value={className === null || isNaN(className) ? '' : className}
+            onChange={(e) => setClassName(e.target.value ? parseInt(e.target.value, 10) : 1)}
             min="1"
             max="4" // Assuming max 4 classes
             required

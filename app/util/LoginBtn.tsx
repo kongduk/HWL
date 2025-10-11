@@ -6,19 +6,20 @@ import styled from '@emotion/styled';
 const AuthButton = styled.button`
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
-  border-radius: var(--border-radius);
+  border-radius: 4px;
   border: none;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: #3b82f6;
+  color: white;
   cursor: pointer;
+  font-weight: 500;
   transition: background-color 0.2s ease;
 
   &:hover {
-    background-color: color-mix(in srgb, var(--primary) 90%, black);
+    background-color: #2563eb;
   }
 
   &:disabled {
-    background-color: var(--border);
+    background-color: #9ca3af;
     cursor: not-allowed;
   }
 `;
@@ -34,16 +35,14 @@ export default function LoginBtn() {
 
   if (session) {
     return (
-      <AuthContainer>
-        <span>Signed in as {session.user?.email}</span>
-        <AuthButton onClick={() => signOut()}>Sign out</AuthButton>
-      </AuthContainer>
+      <AuthButton onClick={() => signOut()}>
+        로그아웃
+      </AuthButton>
     );
   }
   return (
-    <AuthContainer>
-      <span>Not signed in</span>
-      <AuthButton onClick={() => signIn()}>Sign in</AuthButton>
-    </AuthContainer>
+    <AuthButton onClick={() => signIn()}>
+      로그인
+    </AuthButton>
   );
 }

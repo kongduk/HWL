@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { getDb } from '@/app/util/database'; // Changed import
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'; // Import authOptions
+import { getDb } from '@/app/util/database';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { ObjectId } from 'mongodb'; // Import ObjectId
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -19,12 +20,11 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const client = await clientPromise;
-    const db = client.db('user'); // Changed from 'homework_db' to 'user'
-    const usersCollection = db.collection('users'); // Assuming a 'users' collection
+    const db = await getDb('user');
+    const usersCollection = db.collection('users');
 
     const result = await usersCollection.updateOne(
-      { _id: session.user.id }, // Assuming user ID is stored as _id
+      { _id: new ObjectId(session.user.id) }, // Convert session.user.id to ObjectId
       { $set: { name: nickname, grade, class: userClass, isInitialized: true } },
       { upsert: true } // Create if not exists (though user should exist after login)
     );
@@ -32,7 +32,10 @@ export async function POST(req: NextRequest) {
     if (result.modifiedCount === 1 || result.upsertedCount === 1) {
       return NextResponse.json({ message: 'Profile updated successfully' }, { status: 200 });
     } else {
-      return NextResponse.json({ message: 'Profile not updated' }, { status: 500 });
+      // It's possible the document wasn't found or no changes were made if values are identical
+      // For debugging, you might want to log result here
+      console.log('Update result:', result);
+      return NextResponse.json({ message: 'Profile not updated or no changes made' }, { status: 200 }); // Changed to 200 for no-op update
     }
   } catch (error) {
     console.error('Error updating profile:', error);

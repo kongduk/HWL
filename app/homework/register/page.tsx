@@ -8,52 +8,65 @@ import axios from 'axios';
 
 const RegisterContainer = styled.div`
   max-width: 800px;
-  margin: 2rem auto;
+  margin: 0 auto;
   padding: 2rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   background-color: #fff;
 `;
 
-const Title = styled.h2`
+const Title = styled.h1`
   text-align: center;
-  color: #333;
-  margin-bottom: 1.5rem;
+  color: #1f2937;
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  font-weight: bold;
 `;
 
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 `;
 
 const Label = styled.label`
   font-weight: bold;
   margin-bottom: 0.5rem;
-  color: #555;
+  color: #374151;
+  display: block;
 `;
 
 const Input = styled.input`
-  padding: 0.8rem;
-  border: 1px solid #ccc;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
   border-radius: 4px;
   font-size: 1rem;
+  width: 100%;
+  
   &:focus {
-    border-color: #007bff;
+    border-color: #3b82f6;
     outline: none;
+  }
+  
+  &::placeholder {
+    color: #9ca3af;
   }
 `;
 
 const Textarea = styled.textarea`
-  padding: 0.8rem;
-  border: 1px solid #ccc;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
   border-radius: 4px;
   font-size: 1rem;
   min-height: 100px;
+  width: 100%;
+  resize: vertical;
+  
   &:focus {
-    border-color: #007bff;
+    border-color: #3b82f6;
     outline: none;
+  }
+  
+  &::placeholder {
+    color: #9ca3af;
   }
 `;
 
@@ -61,22 +74,33 @@ const CheckboxContainer = styled.div`
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  width: fit-content; // Ensure it doesn't take full width if not needed
+`;
+
+const CheckboxInput = styled(Input)`
+  width: auto; // Override default 100% width from general Input
+  margin: 0; // Remove any default margins
+  flex-shrink: 0; // Prevent it from shrinking
 `;
 
 const Button = styled.button`
-  padding: 0.8rem 1.5rem;
-  background-color: #007bff;
+  padding: 1rem 2rem;
+  background-color: #3b82f6;
   color: white;
   border: none;
   border-radius: 4px;
-  font-size: 1rem;
+  font-size: 1.1rem;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s;
+  margin-top: 1rem;
+  
   &:hover {
-    background-color: #0056b3;
+    background-color: #2563eb;
   }
+  
   &:disabled {
-    background-color: #cccccc;
+    background-color: #9ca3af;
     cursor: not-allowed;
   }
 `;
@@ -85,6 +109,40 @@ const Message = styled.p`
   text-align: center;
   margin-top: 1rem;
   color: ${(props: { type: string }) => (props.type === 'error' ? 'red' : 'green')};
+`;
+
+const StyledSelect = styled.select`
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 1rem;
+  width: 100%;
+  background-color: white;
+  appearance: none; // Remove default select arrow
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.65em auto;
+
+  &:focus {
+    border-color: #3b82f6;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+  }
+`;
+
+const SelectGroup = styled.div`
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem; // Add some space above
+`;
+
+const PublicOptionsContainer = styled.div`
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 1rem;
 `;
 
 export default function HomeworkRegisterPage() {
@@ -147,30 +205,59 @@ export default function HomeworkRegisterPage() {
   };
 
   return (
-    <RegisterContainer>
-      <Title>숙제 등록</Title>
+    <>
+      <RegisterContainer>
+        <Title>숙제 만들기</Title>
       <Form onSubmit={handleSubmit}>
         <div>
-          <Label htmlFor="title">제목:</Label>
+          <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#374151', marginBottom: '0.5rem' }}>숙제</h2>
+          <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1rem' }}>
+            숙제를 설정합니다. 숙제를 적어주세요!
+          </p>
+          <Label htmlFor="title">숙제의 내용을 적어주세요</Label>
           <Input
             id="title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            placeholder="숙제의 내용을 적어주세요"
             required
           />
         </div>
         <div>
-          <Label htmlFor="description">설명:</Label>
+          <Label htmlFor="description">숙제의 설명을 적어주세요</Label>
           <Textarea
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            placeholder="설명을 입력해주세요"
             required
           />
         </div>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <div style={{ flex: 1 }}>
+            <Label htmlFor="deadline-month">월</Label>
+            <Input
+              id="deadline-month"
+              type="number"
+              placeholder="마감일의 월을 적어주세요."
+              min="1"
+              max="12"
+            />
+          </div>
+          <div style={{ flex: 1 }}>
+            <Label htmlFor="deadline-day">일</Label>
+            <Input
+              id="deadline-day"
+              type="number"
+              placeholder="마감일의 일을 적어주세요."
+              min="1"
+              max="31"
+            />
+          </div>
+        </div>
         <CheckboxContainer>
-          <Input
+          <CheckboxInput
             id="isPublic"
             type="checkbox"
             checked={isPublic}
@@ -179,47 +266,45 @@ export default function HomeworkRegisterPage() {
           <Label htmlFor="isPublic">전체 공개 (체크 해제 시 자신의 반에만 등록)</Label>
         </CheckboxContainer>
         {isPublic && (
-          <>
-            <div>
-              <Label htmlFor="grade">학년:</Label>
-              <Input
-                id="grade"
-                type="number"
-                value={grade}
-                onChange={(e) => setGrade(parseInt(e.target.value, 10))}
-                min="1"
-                max="6"
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="class">반:</Label>
-              <Input
-                id="class"
-                type="number"
-                value={className}
-                onChange={(e) => setClassName(parseInt(e.target.value, 10))}
-                min="1"
-                max="4"
-                required
-              />
-            </div>
-          </>
+          <PublicOptionsContainer>
+            <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1rem' }}>
+              숙제를 공개할 학년과 반을 선택해주세요.
+            </p>
+            <SelectGroup>
+              <div style={{ flex: 1 }}>
+                <Label htmlFor="grade">학년</Label>
+                <StyledSelect
+                  id="grade"
+                  value={grade}
+                  onChange={(e) => setGrade(parseInt(e.target.value, 10))}
+                >
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </StyledSelect>
+              </div>
+              <div style={{ flex: 1 }}>
+                <Label htmlFor="class">반</Label>
+                <StyledSelect
+                  id="class"
+                  value={className}
+                  onChange={(e) => setClassName(parseInt(e.target.value, 10))}
+                >
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </StyledSelect>
+              </div>
+            </SelectGroup>
+          </PublicOptionsContainer>
         )}
-        <div>
-          <Label htmlFor="deadline">마감일:</Label>
-          <Input
-            id="deadline"
-            type="date"
-            value={deadline}
-            onChange={(e) => setDeadline(e.target.value)}
-          />
-        </div>
         <Button type="submit" disabled={loading}>
-          {loading ? '등록 중...' : '숙제 등록'}
+          {loading ? '등록 중...' : '만들기'}
         </Button>
       </Form>
       {message && <Message type={message.type}>{message.text}</Message>}
-    </RegisterContainer>
+      </RegisterContainer>
+    </>
   );
 }

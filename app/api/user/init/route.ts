@@ -22,8 +22,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ message: "Invalid grade or class" }, { status: 400 });
     }
 
-    const client = await clientPromise;
-    const db = client.db("user");
+    const db = await getDb("user");
     const usersCollection = db.collection("users");
 
     const userId = new ObjectId(session.user.id);

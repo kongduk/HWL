@@ -1,5 +1,10 @@
 import { MongoClient, Db } from 'mongodb'; // Import Db type
 
+// Global type declaration for development
+declare global {
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
+}
+
 const uri = process.env.MONGODB_URI;
 const options = {}; // You can add options here if needed
 

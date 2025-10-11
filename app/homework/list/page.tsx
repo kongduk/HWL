@@ -8,46 +8,65 @@ import { useRouter } from 'next/navigation';
 
 const ListContainer = styled.div`
   max-width: 1000px;
-  margin: 2rem auto;
+  margin: 0 auto;
   padding: 2rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   background-color: #fff;
 `;
 
-const Title = styled.h2`
+const Title = styled.h1`
   text-align: center;
-  color: #333;
-  margin-bottom: 1.5rem;
+  color: #1f2937;
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  font-weight: bold;
+`;
+
+const SearchContainer = styled.div`
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 `;
 
 const FilterSection = styled.div`
   display: flex;
   gap: 1rem;
-  margin-bottom: 1.5rem;
   align-items: center;
 
-  label {
-    font-weight: bold;
-  }
-
-  select,
   input[type="number"] {
-    padding: 0.5rem;
-    border: 1px solid #ccc;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
     border-radius: 4px;
+    width: 120px;
+    font-size: 1rem;
+    
+    &:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    
+    &::placeholder {
+      color: #9ca3af;
+    }
   }
 
   button {
-    padding: 0.5rem 1rem;
-    background-color: #007bff;
+    padding: 0.75rem 1.5rem;
+    background-color: #3b82f6;
     color: white;
     border: none;
     border-radius: 4px;
     cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    
     &:hover {
-      background-color: #0056b3;
+      background-color: #2563eb;
     }
   }
 `;
@@ -149,34 +168,33 @@ export default function HomeworkListPage() {
   };
 
   return (
-    <ListContainer>
-      <Title>숙제 확인</Title>
+    <>
+      <ListContainer>
+        <Title>숙제 확인하기</Title>
 
-      <FilterSection>
-        <label htmlFor="grade-filter">학년:</label>
-        <select
-          id="grade-filter"
-          value={filterGrade ?? ''}
-          onChange={(e) => setFilterGrade(e.target.value ? parseInt(e.target.value) : null)}
-        >
-          <option value="">전체</option>
-          <option value="1">1학년</option>
-          <option value="2">2학년</option>
-          <option value="3">3학년</option>
-        </select>
-
-        <label htmlFor="class-filter">반:</label>
-        <input
-          id="class-filter"
-          type="number"
-          value={filterClass ?? ''}
-          onChange={(e) => setFilterClass(e.target.value ? parseInt(e.target.value) : null)}
-          min="1"
-          max="4"
-          placeholder="반"
-        />
-        <button onClick={() => { setFilterGrade(null); setFilterClass(null); }}>필터 초기화</button>
-      </FilterSection>
+      <SearchContainer>
+        <FilterSection>
+          <input
+            type="number"
+            placeholder="학년을 입력해주세요"
+            value={filterGrade ?? ''}
+            onChange={(e) => setFilterGrade(e.target.value ? parseInt(e.target.value) : null)}
+            min="1"
+            max="3"
+          />
+          <input
+            type="number"
+            placeholder="반을 입력해주세요"
+            value={filterClass ?? ''}
+            onChange={(e) => setFilterClass(e.target.value ? parseInt(e.target.value) : null)}
+            min="1"
+            max="4"
+          />
+          <button onClick={() => { setFilterGrade(null); setFilterClass(null); }}>
+            🔍 숙제 확인하기
+          </button>
+        </FilterSection>
+      </SearchContainer>
 
       {isLoading && <p>숙제를 불러오는 중...</p>}
       {error && <p>에러가 발생했습니다: {error.message}</p>}
@@ -184,8 +202,8 @@ export default function HomeworkListPage() {
       <HomeworkGrid>
         {homeworks?.map((homework) => (
           <HomeworkCard key={homework._id}>
-            <h3>{homework.title}</h3>
-            <p>{homework.description}</p>
+            <h3>{homework.title || homework.content}</h3>
+            <p>{homework.description || homework.content}</p>
             <small>등록자: {homework.authorName}</small>
             <small>학년: {homework.grade}반: {homework.class}</small>
             <small>마감일: {homework.deadline ? new Date(homework.deadline).toLocaleDateString() : '없음'}</small>
@@ -200,6 +218,7 @@ export default function HomeworkListPage() {
         ))}
         {homeworks?.length === 0 && !isLoading && <p>표시할 숙제가 없습니다.</p>}
       </HomeworkGrid>
-    </ListContainer>
+      </ListContainer>
+    </>
   );
 }
