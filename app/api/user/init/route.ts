@@ -1,5 +1,5 @@
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/app/util/auth";
 import { getDb } from "@/app/util/database"; // Changed import
 import { ObjectId } from "mongodb";
 import { NextRequest, NextResponse } from "next/server";

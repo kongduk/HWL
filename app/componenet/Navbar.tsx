@@ -11,9 +11,10 @@ const NavContainer = styled.nav`
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background-color: white;
-  border-bottom: 1px solid #e5e7eb;
-  position: sticky;
+  background-color: var(--card-background);
+  border-bottom: 1px solid var(--border);
+  position: fixed;
+  width: 100%;
   top: 0;
   z-index: 1000;
 `;
@@ -21,7 +22,7 @@ const NavContainer = styled.nav`
 const Logo = styled.div`
   font-size: 1.5rem;
   font-weight: bold;
-  color: #1f2937;
+  color: var(--primary);
 `;
 
 const NavLinks = styled.div`
@@ -31,15 +32,25 @@ const NavLinks = styled.div`
 `;
 
 const NavLink = styled(Link)`
-  color: #374151;
+  color: var(--foreground);
   text-decoration: none;
   font-weight: 500;
   padding: 0.5rem 0;
   transition: color 0.2s ease;
   
   &:hover {
-    color: #3b82f6;
+    color: var(--primary);
   }
+`;
+
+
+const NavInner = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  width: 100%;
 `;
 
 const AuthSection = styled.div`
@@ -49,7 +60,7 @@ const AuthSection = styled.div`
 `;
 
 const UserInfo = styled.div`
-  color: #374151;
+  color: var(--foreground);
   font-weight: 500;
   cursor: pointer;
 `;
@@ -60,30 +71,32 @@ export default function Navbar() {
 
   return (
     <NavContainer>
-      <Logo>
-        HWLInk
-      </Logo>
+      <NavInner>
+        <Logo>
+          HWLInk
+        </Logo>
       
-      <NavLinks>
-        {session && (
-          <>
-            <NavLink href="/homework/register">숙제 만들기</NavLink>
-            <NavLink href="/homework/list">숙제 확인하기</NavLink>
-            <NavLink href="/">서비스 소개</NavLink>
-          </>
-        )}
-      </NavLinks>
+        <NavLinks>
+          {session && (
+            <>
+              <NavLink href="/homework/register">숙제 만들기</NavLink>
+              <NavLink href="/homework/list">숙제 확인하기</NavLink>
+              <NavLink href="/">서비스 소개</NavLink>
+            </>
+          )}
+        </NavLinks>
       
-      <AuthSection>
-        {session ? (
-          <>
-            <UserInfo onClick={() => router.push('/userSetting')}>{session.user?.name}님</UserInfo>
+        <AuthSection>
+          {session ? (
+            <>
+              <UserInfo onClick={() => router.push('/userSetting')}>{session.user?.name}님</UserInfo>
+              <LoginBtn />
+            </>
+          ) : (
             <LoginBtn />
-          </>
-        ) : (
-          <LoginBtn />
-        )}
-      </AuthSection>
+          )}
+        </AuthSection>
+      </NavInner>
     </NavContainer>
   );
 }

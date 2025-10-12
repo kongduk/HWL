@@ -15,7 +15,6 @@ export const useInitProfile = () => {
   return useMutation({ 
     mutationFn: initProfile,
     onSuccess: () => {
-        // On success, reload the page to refetch the session and show the dashboard
         window.location.reload();
     },
     onError: (error) => {

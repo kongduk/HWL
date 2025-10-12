@@ -30,8 +30,10 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <EmotionRegistry>
           <Providers>
-            <Navbar /> {/* Place Navbar here */}
-            {children}
+            <Navbar />
+            <main>
+              {children}
+            </main>
           </Providers>
         </EmotionRegistry>
       </body>

@@ -31,17 +31,63 @@ const AuthContainer = styled.div`
 `;
 
 export default function LoginBtn() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+
+  const handleSignOut = async () => {
+    try {
+      // Clear all cookies and local storage
+      if (typeof window !== 'undefined') {
+        // Clear all cookies
+        document.cookie.split(";").forEach((c) => {
+          const eqPos = c.indexOf("=");
+          const name = eqPos > -1 ? c.substr(0, eqPos) : c;
+          document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+        });
+        
+        // Clear local storage
+        localStorage.clear();
+        sessionStorage.clear();
+      }
+      
+      // Sign out with NextAuth
+      await signOut({ 
+        callbackUrl: '/',
+        redirect: true 
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Force reload if signOut fails
+      if (typeof window !== 'undefined') {
+        window.location.href = '/';
+      }
+    }
+  };
+
+  const handleSignIn = () => {
+    signIn('google', { 
+      callbackUrl: '/',
+      redirect: true 
+    });
+  };
+
+  if (status === 'loading') {
+    return (
+      <AuthButton disabled>
+        로딩 중...
+      </AuthButton>
+    );
+  }
 
   if (session) {
     return (
-      <AuthButton onClick={() => signOut()}>
+      <AuthButton onClick={handleSignOut}>
         로그아웃
       </AuthButton>
     );
   }
+  
   return (
-    <AuthButton onClick={() => signIn()}>
+    <AuthButton onClick={handleSignIn}>
       로그인
     </AuthButton>
   );

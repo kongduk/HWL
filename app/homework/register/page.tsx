@@ -1,21 +1,16 @@
-'use client';
-
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
-import styled from '@emotion/styled';
-import axios from 'axios';
-
 const RegisterContainer = styled.div`
   max-width: 800px;
-  margin: 0 auto;
+  margin: 2rem auto;
+  margin-left: 220px;
   padding: 2rem;
-  background-color: #fff;
+  background-color: var(--card-background);
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 `;
 
 const Title = styled.h1`
   text-align: center;
-  color: #1f2937;
+  color: var(--primary);
   margin-bottom: 2rem;
   font-size: 2rem;
   font-weight: bold;
@@ -30,43 +25,51 @@ const Form = styled.form`
 const Label = styled.label`
   font-weight: bold;
   margin-bottom: 0.5rem;
-  color: #374151;
+  color: var(--foreground);
   display: block;
 `;
 
 const Input = styled.input`
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
   font-size: 1rem;
   width: 100%;
+  background-color: var(--input-background);
+  color: var(--foreground);
   
   &:focus {
-    border-color: #3b82f6;
+    border-color: var(--primary);
     outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
   }
   
   &::placeholder {
-    color: #9ca3af;
+    color: var(--foreground);
+    opacity: 0.7;
   }
 `;
 
 const Textarea = styled.textarea`
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
   font-size: 1rem;
   min-height: 100px;
   width: 100%;
   resize: vertical;
+  background-color: var(--input-background);
+  color: var(--foreground);
   
   &:focus {
-    border-color: #3b82f6;
+    border-color: var(--primary);
     outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
   }
   
   &::placeholder {
-    color: #9ca3af;
+    color: var(--foreground);
+    opacity: 0.7;
   }
 `;
 
@@ -74,21 +77,21 @@ const CheckboxContainer = styled.div`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: fit-content; // Ensure it doesn't take full width if not needed
+  width: fit-content;
 `;
 
 const CheckboxInput = styled(Input)`
-  width: auto; // Override default 100% width from general Input
-  margin: 0; // Remove any default margins
-  flex-shrink: 0; // Prevent it from shrinking
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
 `;
 
 const Button = styled.button`
   padding: 1rem 2rem;
-  background-color: #3b82f6;
-  color: white;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--border-radius);
   font-size: 1.1rem;
   font-weight: 500;
   cursor: pointer;
@@ -96,11 +99,11 @@ const Button = styled.button`
   margin-top: 1rem;
   
   &:hover {
-    background-color: #2563eb;
+    opacity: 0.8;
   }
   
   &:disabled {
-    background-color: #9ca3af;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 `;
@@ -118,7 +121,7 @@ const StyledSelect = styled.select`
   font-size: 1rem;
   width: 100%;
   background-color: white;
-  appearance: none; // Remove default select arrow
+  appearance: none;
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
@@ -134,7 +137,7 @@ const StyledSelect = styled.select`
 const SelectGroup = styled.div`
   display: flex;
   gap: 1rem;
-  margin-top: 1rem; // Add some space above
+  margin-top: 1rem;
 `;
 
 const PublicOptionsContainer = styled.div`
@@ -158,17 +161,30 @@ export default function HomeworkRegisterPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: string } | null>(null);
 
+  const handleGradeClassSelect = (selectedGrade: number, selectedClass: number) => {
+    setGrade(selectedGrade);
+    setClassName(selectedClass);
+  };
+
   if (status === 'loading') {
-    return <RegisterContainer><Title>로딩 중...</Title></RegisterContainer>;
+    return (
+      <>
+        <Sidebar 
+          onGradeClassSelect={handleGradeClassSelect}
+          selectedGrade={grade}
+          selectedClass={className}
+        />
+        <RegisterContainer><Title>로딩 중...</Title></RegisterContainer>
+      </>
+    );
   }
 
   if (!session) {
-    router.push('/'); // Redirect to home if not logged in
+    router.push('/');
     return null;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    console.log('Client-side: handleSubmit triggered!'); // Added basic logging
     e.preventDefault();
     setLoading(true);
     setMessage(null);
@@ -181,8 +197,6 @@ export default function HomeworkRegisterPage() {
       isPublic,
       deadline: deadline ? new Date(deadline).toISOString() : undefined,
     };
-
-    console.log('Client-side: Sending homework data:', homeworkData); // Added client-side logging
 
     try {
       const response = await axios.post('/api/homework', homeworkData);
@@ -206,6 +220,11 @@ export default function HomeworkRegisterPage() {
 
   return (
     <>
+      <Sidebar 
+        onGradeClassSelect={handleGradeClassSelect}
+        selectedGrade={grade}
+        selectedClass={className}
+      />
       <RegisterContainer>
         <Title>숙제 만들기</Title>
       <Form onSubmit={handleSubmit}>

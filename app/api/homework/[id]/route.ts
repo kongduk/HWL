@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { getDb } from '@/app/util/database'; // Changed import
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, context: any) {
   const session = await getServerSession(authOptions);
   // console.log('Session in /api/homework/[id] PUT:', session); // Removed logging
 
@@ -12,7 +12,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const { id } = params;
+  const id = context.params.id;
   const { title, description, grade, class: homeworkClass, isPublic, deadline } = await req.json();
   // console.log('Request body in /api/homework/[id] PUT:', { id, title, description, grade, homeworkClass, isPublic, deadline }); // Removed logging
 
@@ -59,7 +59,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, context: any) {
   const session = await getServerSession(authOptions);
   // console.log('Session in /api/homework/[id] DELETE:', session); // Removed logging
 
@@ -67,7 +67,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const { id } = params;
+  const id = context.params.id;
   // console.log('Request params in /api/homework/[id] DELETE:', { id }); // Removed logging
 
   try {

@@ -1,12 +1,11 @@
-import { MongoClient, Db } from 'mongodb'; // Import Db type
+import { MongoClient, Db } from 'mongodb';
 
-// Global type declaration for development
 declare global {
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
 const uri = process.env.MONGODB_URI;
-const options = {}; // You can add options here if needed
+const options = {};
 
 let client: MongoClient;
 let clientPromise: Promise<MongoClient>;
@@ -16,7 +15,6 @@ if (!uri) {
 }
 
 if (process.env.NODE_ENV === 'development') {
-  // In development mode, use a global variable so that the client is not recreated on every hot reload
   if (!global._mongoClientPromise) {
     client = new MongoClient(uri, options);
     global._mongoClientPromise = client.connect();

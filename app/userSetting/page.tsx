@@ -113,7 +113,7 @@ export default function UserSettingsPage() {
             name: nickname,
             grade,
             class: className,
-            isInitialized: true, // Mark as initialized after first setup
+            isInitialized: true,
           },
         });
         setMessage({ text: '프로필이 성공적으로 업데이트되었습니다!', type: 'success' });

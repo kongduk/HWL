@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { getDb } from '@/app/util/database'; // Changed import
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
 export async function POST(req: NextRequest) {

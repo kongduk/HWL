@@ -3,126 +3,111 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import styled from '@emotion/styled';
-import { useGetHomework, useDeleteHomework } from '@/app/hooks/useHomework';
+import { useGetHomework, useDeleteHomework, Homework } from '@/app/hooks/useHomework';
 import { useRouter } from 'next/navigation';
+import Sidebar from '@/app/componenet/Sidebar';
 
 const ListContainer = styled.div`
   max-width: 1000px;
-  margin: 0 auto;
+  margin: 2rem auto;
   padding: 2rem;
-  background-color: #fff;
+  background-color: var(--card-background);
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 `;
 
 const Title = styled.h1`
   text-align: center;
-  color: #1f2937;
+  color: var(--primary);
   margin-bottom: 2rem;
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: bold;
 `;
 
-const SearchContainer = styled.div`
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 1.5rem;
+const FilterInfo = styled.div`
+  background-color: var(--card-background);
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  padding: 1rem;
   margin-bottom: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-`;
-
-const FilterSection = styled.div`
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-
-  input[type="number"] {
-    padding: 0.75rem;
-    border: 1px solid #d1d5db;
-    border-radius: 4px;
-    width: 120px;
-    font-size: 1rem;
-    
-    &:focus {
-      outline: none;
-      border-color: #3b82f6;
-    }
-    
-    &::placeholder {
-      color: #9ca3af;
-    }
-  }
-
-  button {
-    padding: 0.75rem 1.5rem;
-    background-color: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  
+  p {
+    margin: 0;
+    color: var(--foreground);
     font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
     
-    &:hover {
-      background-color: #2563eb;
+    &.selected {
+      color: var(--primary);
+      font-weight: 600;
     }
   }
 `;
 
 const HomeworkGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
 `;
 
 const HomeworkCard = styled.div`
-  border: 1px solid #eee;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  background-color: #f9f9f9;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  background-color: var(--card-background);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 
   h3 {
     margin-top: 0;
-    color: #007bff;
+    color: var(--primary);
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
   }
 
   p {
-    font-size: 0.9rem;
-    color: #555;
+    font-size: 0.95rem;
+    color: var(--foreground);
+    opacity: 0.8;
+    flex-grow: 1;
   }
 
   small {
     display: block;
-    color: #888;
-    margin-top: 0.5rem;
+    color: var(--foreground);
+    opacity: 0.6;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
   }
 
   div {
     margin-top: 1rem;
     display: flex;
     gap: 0.5rem;
+    justify-content: flex-end; /* Align buttons to the right */
   }
 
   button {
-    padding: 0.4rem 0.8rem;
+    padding: 0.6rem 1rem;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--border-radius);
     cursor: pointer;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
 
     &.edit {
-      background-color: #ffc107;
+      background-color: #6c757d; /* Grey for edit */
       color: white;
       &:hover {
-        background-color: #e0a800;
+        background-color: #5a6268;
       }
     }
 
     &.delete {
-      background-color: #dc3545;
+      background-color: #dc3545; /* Red for delete */
       color: white;
       &:hover {
         background-color: #c82333;
@@ -145,11 +130,25 @@ export default function HomeworkListPage() {
     }
   }, [session]);
 
+  const handleGradeClassSelect = (grade: number, classNum: number) => {
+    setFilterGrade(grade);
+    setFilterClass(classNum);
+  };
+
   const { data: homeworks, isLoading, error, refetch } = useGetHomework({ grade: filterGrade, class: filterClass });
   const { mutate: deleteHomework } = useDeleteHomework();
 
   if (status === 'loading') {
-    return <ListContainer><Title>로딩 중...</Title></ListContainer>;
+    return (
+      <>
+        <Sidebar 
+          onGradeClassSelect={handleGradeClassSelect}
+          selectedGrade={filterGrade}
+          selectedClass={filterClass}
+        />
+        <ListContainer><Title>로딩 중...</Title></ListContainer>
+      </>
+    );
   }
 
   if (!session) {
@@ -169,32 +168,23 @@ export default function HomeworkListPage() {
 
   return (
     <>
+      <Sidebar 
+        onGradeClassSelect={handleGradeClassSelect}
+        selectedGrade={filterGrade}
+        selectedClass={filterClass}
+      />
       <ListContainer>
         <Title>숙제 확인하기</Title>
 
-      <SearchContainer>
-        <FilterSection>
-          <input
-            type="number"
-            placeholder="학년을 입력해주세요"
-            value={filterGrade ?? ''}
-            onChange={(e) => setFilterGrade(e.target.value ? parseInt(e.target.value) : null)}
-            min="1"
-            max="3"
-          />
-          <input
-            type="number"
-            placeholder="반을 입력해주세요"
-            value={filterClass ?? ''}
-            onChange={(e) => setFilterClass(e.target.value ? parseInt(e.target.value) : null)}
-            min="1"
-            max="4"
-          />
-          <button onClick={() => { setFilterGrade(null); setFilterClass(null); }}>
-            🔍 숙제 확인하기
-          </button>
-        </FilterSection>
-      </SearchContainer>
+        <FilterInfo>
+          {filterGrade && filterClass ? (
+            <p className="selected">
+              현재 선택: {filterGrade}학년 {filterClass}반
+            </p>
+          ) : (
+            <p>사이드바에서 학년과 반을 선택해주세요</p>
+          )}
+        </FilterInfo>
 
       {isLoading && <p>숙제를 불러오는 중...</p>}
       {error && <p>에러가 발생했습니다: {error.message}</p>}

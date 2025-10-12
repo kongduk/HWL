@@ -4,23 +4,21 @@
   --font-mono: var(--font-geist-mono);
   --font-sans: var(--font-geist-sans);
 
-  /* Light Theme Colors */
-  --background-light: #f9fafb;
-  --foreground-light: #111827;
+  --background-light: #ffffff;
+  --foreground-light: #212121; /* Dark grey for text */
   --card-background-light: #ffffff;
-  --primary-light: #3b82f6;
-  --primary-foreground-light: #ffffff;
-  --border-light: #e5e7eb;
+  --primary-light: #2196F3; /* A vibrant sky blue for primary elements */
+  --primary-foreground-light: #ffffff; /* White text on primary blue */
+  --border-light: #e0e0e0; /* Light grey for subtle borders */
   --input-background-light: #ffffff;
 
-  /* Dark Theme Colors */
-  --background-dark: #111827;
-  --foreground-dark: #f9fafb;
-  --card-background-dark: #1f2937;
-  --primary-dark: #60a5fa;
-  --primary-foreground-dark: #111827;
-  --border-dark: #374151;
-  --input-background-dark: #374151;
+  --background-dark: #ffffff; /* Overall white background */
+  --foreground-dark: #212121; /* Dark grey for text */
+  --card-background-dark: #ffffff; /* White for cards */
+  --primary-dark: #2196F3; /* A vibrant sky blue for primary elements */
+  --primary-foreground-dark: #ffffff; /* White text on primary blue */
+  --border-dark: #e0e0e0; /* Light grey for subtle borders */
+  --input-background-dark: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -63,6 +61,7 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-sans), sans-serif;
+  padding-top: 60px;
 }
 
 a {
@@ -70,7 +69,6 @@ a {
   text-decoration: none;
 }
 
-/* Base styles for buttons and inputs */
 button, input, textarea {
     font-family: inherit;
     font-size: 1rem;

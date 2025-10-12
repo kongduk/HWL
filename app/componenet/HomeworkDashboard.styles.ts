@@ -6,6 +6,8 @@ export const DashboardContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  max-width: 1100px; /* Or a suitable max-width */
+  margin: 0 auto; /* Center horizontally */
 
   h2 {
     color: #333;
@@ -83,7 +85,7 @@ export const FilterSection = styled.div`
   background: white;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  border: 1px solid #e1e5e9;
+  border: 1px solid var(--border);
 
   span {
     font-weight: 600;
@@ -93,7 +95,7 @@ export const FilterSection = styled.div`
 
   input[type="number"] {
     padding: 0.75rem;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border);
     border-radius: 8px;
     background-color: #fff;
     color: #333;
@@ -103,14 +105,14 @@ export const FilterSection = styled.div`
 
     &:focus {
       outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 50%, transparent);
     }
   }
 
   button {
     padding: 0.75rem 1.5rem;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-color: var(--primary);
     color: white;
     border: none;
     border-radius: 8px;
@@ -120,7 +122,7 @@ export const FilterSection = styled.div`
 
     &:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 50%, transparent);
     }
   }
 `;
