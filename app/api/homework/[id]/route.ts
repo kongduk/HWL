@@ -4,8 +4,8 @@ import { getDb } from '@/app/util/database';
 import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
-export async function GET(req: NextRequest, { params }: { params: Record<string, string> }) {
-  const homeworkId = params.id;
+export async function GET(req: NextRequest, context: any) {
+  const homeworkId = context?.params?.id;
 
   if (!homeworkId) {
     return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
@@ -14,14 +14,12 @@ export async function GET(req: NextRequest, { params }: { params: Record<string,
   try {
     const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
-
     const homework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
 
     if (!homework) {
       return NextResponse.json({ message: 'Homework not found' }, { status: 404 });
     }
 
-    console.log('Fetched homework:', homework);
     return NextResponse.json(homework, { status: 200 });
   } catch (error) {
     console.error('Error fetching homework:', error);
@@ -29,14 +27,13 @@ export async function GET(req: NextRequest, { params }: { params: Record<string,
   }
 }
 
-export async function PUT(req: NextRequest, { params }: { params: Record<string, string> }) {
+export async function PUT(req: NextRequest, context: any) {
   const session = await getServerSession(authOptions);
-
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const homeworkId = params.id;
+  const homeworkId = context?.params?.id;
   const { title, description, grade, class: userClass, isPublic, deadline } = await req.json();
 
   if (!title || !description || !grade || !userClass || typeof isPublic === 'undefined' || !deadline) {
@@ -46,7 +43,6 @@ export async function PUT(req: NextRequest, { params }: { params: Record<string,
   try {
     const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
-
     const existingHomework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
 
     if (!existingHomework) {
@@ -62,26 +58,23 @@ export async function PUT(req: NextRequest, { params }: { params: Record<string,
       { $set: { title, description, grade, class: userClass, isPublic, deadline, updatedAt: new Date() } }
     );
 
-    if (result.modifiedCount === 1) {
-      return NextResponse.json({ message: 'Homework updated successfully' }, { status: 200 });
-    } else {
-      return NextResponse.json({ message: 'Homework not updated or no changes made' }, { status: 200 });
-    }
+    return NextResponse.json(
+      { message: result.modifiedCount ? 'Homework updated successfully' : 'No changes made' },
+      { status: 200 }
+    );
   } catch (error) {
     console.error('Error updating homework:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: Record<string, string> }) {
+export async function DELETE(req: NextRequest, context: any) {
   const session = await getServerSession(authOptions);
-
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const homeworkId = params.id;
-
+  const homeworkId = context?.params?.id;
   if (!homeworkId) {
     return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
   }
@@ -89,7 +82,6 @@ export async function DELETE(req: NextRequest, { params }: { params: Record<stri
   try {
     const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
-
     const existingHomework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
 
     if (!existingHomework) {
@@ -102,11 +94,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Record<stri
 
     const result = await homeworksCollection.deleteOne({ _id: new ObjectId(homeworkId) });
 
-    if (result.deletedCount === 1) {
-      return NextResponse.json({ message: 'Homework deleted successfully' }, { status: 200 });
-    } else {
-      return NextResponse.json({ message: 'Homework not found or not deleted' }, { status: 404 });
-    }
+    return NextResponse.json(
+      { message: result.deletedCount ? 'Homework deleted successfully' : 'Homework not deleted' },
+      { status: 200 }
+    );
   } catch (error) {
     console.error('Error deleting homework:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
