@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { getDb } from '@/app/util/database'; // Changed import
+import { getDb } from '@/app/util/database';
 import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
@@ -20,21 +20,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const db = await getDb('homework_db'); // Changed to use getDb
+    const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
 
     const newHomework = {
       title,
       description,
-      grade: isPublic ? grade : session.user.grade, // Use provided grade if public, else user's grade
-      class: isPublic ? homeworkClass : session.user.class, // Use provided class if public, else user's class
+      grade: isPublic ? grade : session.user.grade,
+      class: isPublic ? homeworkClass : session.user.class,
       authorId: session.user.id,
-      authorName: session.user.name, // Use user's name from session
+      authorName: session.user.name,
       isPublic,
       createdAt: new Date(),
       deadline: deadline ? new Date(deadline) : null,
       comments: [],
-      expireAt: deadline ? new Date(new Date(deadline).getTime() + 24 * 60 * 60 * 1000) : null, // Expires 24 hours after deadline
+      expireAt: deadline ? new Date(new Date(deadline).getTime() + 24 * 60 * 60 * 1000) : null,
     };
 
     const result = await homeworksCollection.insertOne(newHomework);
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  // console.log('Session in /api/homework GET:', session); // Removed logging
+  // console.log('Session in /api/homework GET:', session);
 
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const grade = searchParams.get('grade');
   const homeworkClass = searchParams.get('class');
-  const isPublicParam = searchParams.get('isPublic'); // Get new param
+  const isPublicParam = searchParams.get('isPublic');
 
   try {
     const db = await getDb('homework_db');
@@ -70,9 +70,8 @@ export async function GET(req: NextRequest) {
     const query: any = {};
 
     if (isPublicParam === 'true') {
-      query.isPublic = true; // Only show public homeworks
+      query.isPublic = true;
     } else {
-      // Filter by grade and class if provided
       if (grade) {
         query.grade = parseInt(grade as string);
       }

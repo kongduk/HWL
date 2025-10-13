@@ -4,8 +4,8 @@ import { getDb } from '@/app/util/database';
 import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  const homeworkId = params.id;
+export async function GET(req: NextRequest, context: { params: { id: string } }) {
+  const homeworkId = context.params.id;
 
   if (!homeworkId) {
     return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
@@ -29,14 +29,14 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, context: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const homeworkId = params.id;
+  const homeworkId = context.params.id;
   const { title, description, grade, class: userClass, isPublic, deadline } = await req.json();
 
   if (!title || !description || !grade || !userClass || typeof isPublic === 'undefined' || !deadline) {
@@ -47,7 +47,6 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
 
-    // Find the homework to ensure the user is the author
     const existingHomework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
 
     if (!existingHomework) {
@@ -74,14 +73,15 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+// DELETE
+export async function DELETE(req: NextRequest, context: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const homeworkId = params.id;
+  const homeworkId = context.params.id;
 
   if (!homeworkId) {
     return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
@@ -91,7 +91,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
 
-    // Find the homework to ensure the user is the author
     const existingHomework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
 
     if (!existingHomework) {
