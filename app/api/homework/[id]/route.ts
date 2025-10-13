@@ -4,7 +4,13 @@ import { getDb } from '@/app/util/database';
 import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
-export async function GET(req: NextRequest, context: { params: { id: string } }) {
+type RouteContext = {
+  params: {
+    id: string;
+  };
+};
+
+export async function GET(req: NextRequest, context: RouteContext) {
   const homeworkId = context.params.id;
 
   if (!homeworkId) {
