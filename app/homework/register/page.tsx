@@ -5,15 +5,14 @@ import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import Sidebar from '@/app/componenet/Sidebar';
 
 const RegisterContainer = styled.div`
   max-width: 800px;
   margin: 2rem auto;
-  margin-left: 220px;
   padding: 2rem;
   background-color: var(--card-background);
   border-radius: var(--border-radius);
+  margin: 2rem auto 0 auto;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 `;
 
@@ -166,23 +165,14 @@ export default function HomeworkRegisterPage() {
   const [grade, setGrade] = useState(session?.user?.grade || 1);
   const [className, setClassName] = useState(session?.user?.class || 1);
   const [isPublic, setIsPublic] = useState(false);
-  const [deadline, setDeadline] = useState('');
+  const [deadlineMonth, setDeadlineMonth] = useState<number | ''>(new Date().getMonth() + 1);
+  const [deadlineDay, setDeadlineDay] = useState<number | ''>(new Date().getDate());
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: string } | null>(null);
-
-  const handleGradeClassSelect = (selectedGrade: number, selectedClass: number) => {
-    setGrade(selectedGrade);
-    setClassName(selectedClass);
-  };
 
   if (status === 'loading') {
     return (
       <>
-        <Sidebar 
-          onGradeClassSelect={handleGradeClassSelect}
-          selectedGrade={grade}
-          selectedClass={className}
-        />
         <RegisterContainer><Title>로딩 중...</Title></RegisterContainer>
       </>
     );
@@ -198,13 +188,32 @@ export default function HomeworkRegisterPage() {
     setLoading(true);
     setMessage(null);
 
+    // --- Deadline Validation ---
+    if (!deadlineMonth || !deadlineDay) {
+      setMessage({ text: '마감일 (월, 일)을 모두 입력해주세요.', type: 'error' });
+      setLoading(false);
+      return;
+    }
+
+    const currentYear = new Date().getFullYear();
+    const inputDeadline = new Date(currentYear, deadlineMonth - 1, deadlineDay);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (inputDeadline < today) {
+      setMessage({ text: '마감일은 오늘보다 이전일 수 없습니다.', type: 'error' });
+      setLoading(false);
+      return;
+    }
+    // --- End Deadline Validation ---
+
     const homeworkData = {
       title,
       description,
       grade: isPublic ? grade : session.user?.grade,
       class: isPublic ? className : session.user?.class,
       isPublic,
-      deadline: deadline ? new Date(deadline).toISOString() : undefined,
+      deadline: inputDeadline.toISOString(),
     };
 
     try {
@@ -214,7 +223,8 @@ export default function HomeworkRegisterPage() {
         setMessage({ text: '숙제가 성공적으로 등록되었습니다!', type: 'success' });
         setTitle('');
         setDescription('');
-        setDeadline('');
+        setDeadlineMonth(new Date().getMonth() + 1);
+        setDeadlineDay(new Date().getDate());
         setIsPublic(false);
       } else {
         setMessage({ text: '숙제 등록에 실패했습니다.', type: 'error' });
@@ -229,11 +239,6 @@ export default function HomeworkRegisterPage() {
 
   return (
     <>
-      <Sidebar 
-        onGradeClassSelect={handleGradeClassSelect}
-        selectedGrade={grade}
-        selectedClass={className}
-      />
       <RegisterContainer>
         <Title>숙제 만들기</Title>
       <Form onSubmit={handleSubmit}>
@@ -242,13 +247,13 @@ export default function HomeworkRegisterPage() {
           <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1rem' }}>
             숙제를 설정합니다. 숙제를 적어주세요!
           </p>
-          <Label htmlFor="title">숙제의 내용을 적어주세요</Label>
+          <Label htmlFor="title">숙제를 적어주세요</Label>
           <Input
             id="title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="숙제의 내용을 적어주세요"
+            placeholder="숙제를 적어주세요"
             required
           />
         </div>
@@ -268,6 +273,8 @@ export default function HomeworkRegisterPage() {
             <Input
               id="deadline-month"
               type="number"
+              value={deadlineMonth}
+              onChange={(e) => setDeadlineMonth(parseInt(e.target.value, 10) || '')}
               placeholder="마감일의 월을 적어주세요."
               min="1"
               max="12"
@@ -278,6 +285,8 @@ export default function HomeworkRegisterPage() {
             <Input
               id="deadline-day"
               type="number"
+              value={deadlineDay}
+              onChange={(e) => setDeadlineDay(parseInt(e.target.value, 10) || '')}
               placeholder="마감일의 일을 적어주세요."
               min="1"
               max="31"
