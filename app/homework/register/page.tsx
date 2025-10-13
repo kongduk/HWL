@@ -224,6 +224,7 @@ export default function HomeworkRegisterPage() {
         setDeadlineMonth(new Date().getMonth() + 1);
         setDeadlineDay(new Date().getDate());
         setIsPublic(false);
+        router.push('/homework/list');
       } else {
         setMessage({ text: '숙제 등록에 실패했습니다.', type: 'error' });
       }

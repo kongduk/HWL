@@ -25,8 +25,13 @@ interface HomeworkFilter {
 const getHomework = async (filter: HomeworkFilter): Promise<Homework[]> => {
     const { grade, class: className } = filter;
     const params = new URLSearchParams();
-    if (grade) params.append('grade', grade.toString());
-    if (className) params.append('class', className.toString());
+
+    if (grade === 0 && className === 0) {
+      params.append('isPublic', 'true'); // Special case for "all public"
+    } else {
+      if (grade) params.append('grade', grade.toString());
+      if (className) params.append('class', className.toString());
+    }
 
     const { data } = await axiosInstance.get(`/api/homework`, { params });
     return data;
@@ -105,10 +110,18 @@ export const useUpdateHomework = () => {
 
 export const useDeleteHomework = () => {
     const queryClient = useQueryClient();
+
     return useMutation({
-        mutationFn: deleteHomework,
+        mutationFn: async (id: string) => {
+            const { data } = await axiosInstance.delete(`/api/homework/${id}`);
+            return data;
+        },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['homework'] });
+            console.log('Homework deleted successfully, invalidating queries...');
+            queryClient.invalidateQueries({ queryKey: ['homework'], refetchType: 'all' });
+        },
+        onError: (error) => {
+            console.error('Error deleting homework:', error);
         },
     });
 };

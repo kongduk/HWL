@@ -138,10 +138,24 @@ export default function Sidebar({ onGradeClassSelect, selectedGrade, selectedCla
     setOpenGrade(null);
   };
 
+  const handleAllPublicClick = () => {
+    onGradeClassSelect(0, 0);
+    setOpenGrade(null);
+  };
+
   return (
     <SidebarContainer>
       <GradeSection>
         <GradeTitle>학년/반 선택</GradeTitle>
+        <GradeItem>
+          <GradeButton
+            onClick={handleAllPublicClick}
+            className={selectedGrade === 0 && selectedClass === 0 ? 'active' : ''}
+          >
+            전체
+          </GradeButton>
+        </GradeItem>
+
         {grades.map((grade) => (
           <GradeItem
             key={grade}
@@ -149,7 +163,7 @@ export default function Sidebar({ onGradeClassSelect, selectedGrade, selectedCla
             onMouseLeave={handleGradeLeave}
           >
             <GradeButton
-              className={selectedGrade === grade ? 'active' : ''}
+              className={selectedGrade === grade && selectedClass !== 0 ? 'active' : ''} // Adjust active state
             >
               {grade}학년
             </GradeButton>

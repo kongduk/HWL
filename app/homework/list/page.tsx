@@ -86,7 +86,7 @@ const HomeworkCard = styled.div`
     margin-top: 1rem;
     display: flex;
     gap: 0.5rem;
-    justify-content: flex-end; /* Align buttons to the right */
+    justify-content: flex-end;
   }
 
   button {
@@ -156,11 +156,11 @@ export default function HomeworkListPage() {
     return null;
   }
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (homeworkid: string) => {
     if (window.confirm('정말로 이 숙제를 삭제하시겠습니까?')) {
-      deleteHomework(id, {
+      deleteHomework(homeworkid, {
         onSuccess: () => {
-          refetch(); // Refetch homeworks after successful deletion
+          refetch();
         },
       });
     }
@@ -199,13 +199,13 @@ export default function HomeworkListPage() {
             <h3>{homework.title || homework.content}</h3>
             <p>{homework.description || homework.content}</p>
             <small>등록자: {homework.authorName}</small>
-            <small>학년: {homework.grade}반: {homework.class}</small>
+            <small>{homework.grade}학년 {homework.class}반</small>
             <small>마감일: {homework.deadline ? new Date(homework.deadline).toLocaleDateString() : '없음'}</small>
             <small>등록일: {new Date(homework.createdAt).toLocaleDateString()}</small>
             {session?.user?.id === homework.authorId && (
               <div>
                 <button onClick={() => handleEditClick(homework._id)} className="edit">수정</button>
-                <button className="delete" onClick={() => handleDelete(homework._id)}>삭제</button>
+                <button onClick={() => handleDelete(homework._id)} className="delete">삭제</button>
               </div>
             )}
           </HomeworkCard>

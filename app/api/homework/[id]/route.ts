@@ -44,8 +44,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   }
 
   try {
-    const db = await getDb('homework_db'); // Assuming homeworks are in the 'user' database
-    const homeworksCollection = db.collection('homeworks'); // Assuming a 'homeworks' collection
+    const db = await getDb('homework_db');
+    const homeworksCollection = db.collection('homeworks');
 
     // Find the homework to ensure the user is the author
     const existingHomework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
@@ -70,6 +70,47 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     }
   } catch (error) {
     console.error('Error updating homework:', error);
+    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !session.user) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+
+  const homeworkId = params.id;
+
+  if (!homeworkId) {
+    return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
+  }
+
+  try {
+    const db = await getDb('homework_db');
+    const homeworksCollection = db.collection('homeworks');
+
+    // Find the homework to ensure the user is the author
+    const existingHomework = await homeworksCollection.findOne({ _id: new ObjectId(homeworkId) });
+
+    if (!existingHomework) {
+      return NextResponse.json({ message: 'Homework not found' }, { status: 404 });
+    }
+
+    if (existingHomework.authorId.toString() !== session.user.id) {
+      return NextResponse.json({ message: 'Forbidden: Not the author' }, { status: 403 });
+    }
+
+    const result = await homeworksCollection.deleteOne({ _id: new ObjectId(homeworkId) });
+
+    if (result.deletedCount === 1) {
+      return NextResponse.json({ message: 'Homework deleted successfully' }, { status: 200 });
+    } else {
+      return NextResponse.json({ message: 'Homework not found or not deleted' }, { status: 404 });
+    }
+  } catch (error) {
+    console.error('Error deleting homework:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   }
 }

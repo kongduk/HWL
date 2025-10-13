@@ -61,31 +61,34 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const grade = searchParams.get('grade');
   const homeworkClass = searchParams.get('class');
+  const isPublicParam = searchParams.get('isPublic'); // Get new param
 
   try {
-    // console.log('GET /api/homework: MONGODB_URI from process.env:', process.env.MONGODB_URI); // Removed logging
-    const db = await getDb('homework_db'); // Changed to use getDb
-    // console.log('GET /api/homework: Resolved client object:', client); // Removed logging
+    const db = await getDb('homework_db');
     const homeworksCollection = db.collection('homeworks');
 
     const query: any = {};
 
-    // Filter by grade and class if provided
-    if (grade) {
-      query.grade = parseInt(grade as string);
-    }
-    if (homeworkClass) {
-      query.class = parseInt(homeworkClass as string);
-    }
+    if (isPublicParam === 'true') {
+      query.isPublic = true; // Only show public homeworks
+    } else {
+      // Filter by grade and class if provided
+      if (grade) {
+        query.grade = parseInt(grade as string);
+      }
+      if (homeworkClass) {
+        query.class = parseInt(homeworkClass as string);
+      }
 
-    // Only show public homework or homework from the user's class/grade
-    // If isPublic is true, show to everyone. If false, show only to the specific grade/class.
-    // Also, show all homework authored by the current user.
-    query.$or = [
-      { isPublic: true },
-      { grade: session.user.grade, class: session.user.class, isPublic: false },
-      { authorId: session.user.id }
-    ];
+      // Only show public homework or homework from the user's class/grade
+      // If isPublic is true, show to everyone. If false, show only to the specific grade/class.
+      // Also, show all homework authored by the current user.
+      query.$or = [
+        { isPublic: true },
+        { grade: session.user.grade, class: session.user.class, isPublic: false },
+        { authorId: session.user.id }
+      ];
+    }
 
     const homeworks = await homeworksCollection.find(query).sort({ createdAt: -1 }).toArray();
 
