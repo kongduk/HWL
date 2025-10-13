@@ -1,3 +1,12 @@
+'use client';
+
+import styled from '@emotion/styled';
+import { useState } from 'react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
+import Sidebar from '@/app/componenet/Sidebar';
+
 const RegisterContainer = styled.div`
   max-width: 800px;
   margin: 2rem auto;
