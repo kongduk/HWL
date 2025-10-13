@@ -4,14 +4,8 @@ import { getDb } from '@/app/util/database';
 import { authOptions } from '@/app/util/auth';
 import { ObjectId } from 'mongodb';
 
-type RouteContext = {
-  params: {
-    id: string;
-  };
-};
-
-export async function GET(req: NextRequest, context: RouteContext) {
-  const homeworkId = context.params.id;
+export async function GET(req: NextRequest, { params }: { params: Record<string, string> }) {
+  const homeworkId = params.id;
 
   if (!homeworkId) {
     return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
@@ -35,14 +29,14 @@ export async function GET(req: NextRequest, context: RouteContext) {
   }
 }
 
-export async function PUT(req: NextRequest, context: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Record<string, string> }) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const homeworkId = context.params.id;
+  const homeworkId = params.id;
   const { title, description, grade, class: userClass, isPublic, deadline } = await req.json();
 
   if (!title || !description || !grade || !userClass || typeof isPublic === 'undefined' || !deadline) {
@@ -79,15 +73,14 @@ export async function PUT(req: NextRequest, context: { params: { id: string } })
   }
 }
 
-// DELETE
-export async function DELETE(req: NextRequest, context: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Record<string, string> }) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const homeworkId = context.params.id;
+  const homeworkId = params.id;
 
   if (!homeworkId) {
     return NextResponse.json({ message: 'Homework ID is required' }, { status: 400 });
