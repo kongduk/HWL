@@ -188,7 +188,6 @@ export default function HomeworkRegisterPage() {
     setLoading(true);
     setMessage(null);
 
-    // --- Deadline Validation ---
     if (!deadlineMonth || !deadlineDay) {
       setMessage({ text: '마감일 (월, 일)을 모두 입력해주세요.', type: 'error' });
       setLoading(false);
@@ -205,7 +204,6 @@ export default function HomeworkRegisterPage() {
       setLoading(false);
       return;
     }
-    // --- End Deadline Validation ---
 
     const homeworkData = {
       title,
@@ -302,40 +300,6 @@ export default function HomeworkRegisterPage() {
           />
           <Label htmlFor="isPublic">전체 공개 (체크 해제 시 자신의 반에만 등록)</Label>
         </CheckboxContainer>
-        {isPublic && (
-          <PublicOptionsContainer>
-            <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1rem' }}>
-              숙제를 공개할 학년과 반을 선택해주세요.
-            </p>
-            <SelectGroup>
-              <div style={{ flex: 1 }}>
-                <Label htmlFor="grade">학년</Label>
-                <StyledSelect
-                  id="grade"
-                  value={grade}
-                  onChange={(e) => setGrade(parseInt(e.target.value, 10))}
-                >
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                </StyledSelect>
-              </div>
-              <div style={{ flex: 1 }}>
-                <Label htmlFor="class">반</Label>
-                <StyledSelect
-                  id="class"
-                  value={className}
-                  onChange={(e) => setClassName(parseInt(e.target.value, 10))}
-                >
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                </StyledSelect>
-              </div>
-            </SelectGroup>
-          </PublicOptionsContainer>
-        )}
         <Button type="submit" disabled={loading}>
           {loading ? '등록 중...' : '만들기'}
         </Button>

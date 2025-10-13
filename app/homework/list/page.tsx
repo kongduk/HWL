@@ -166,6 +166,10 @@ export default function HomeworkListPage() {
     }
   };
 
+  const handleEditClick = (id: string) => {
+    router.push(`/homework/edit/${id}`);
+  };
+
   return (
     <>
       <Sidebar 
@@ -200,7 +204,7 @@ export default function HomeworkListPage() {
             <small>등록일: {new Date(homework.createdAt).toLocaleDateString()}</small>
             {session?.user?.id === homework.authorId && (
               <div>
-                <button className="edit">수정</button>
+                <button onClick={() => handleEditClick(homework._id)} className="edit">수정</button>
                 <button className="delete" onClick={() => handleDelete(homework._id)}>삭제</button>
               </div>
             )}

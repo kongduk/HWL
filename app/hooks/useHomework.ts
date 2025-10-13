@@ -64,7 +64,17 @@ const deleteHomework = async (id: string): Promise<any> => {
   return data;
 };
 
-// React Query Hooks
+export const useGetHomeworkById = (id: string) => {
+    return useQuery({
+      queryKey: ['homework', id],
+      queryFn: async () => {
+        const response = await axiosInstance.get<Homework>(`/api/homework/${id}`);
+        return response.data;
+      },
+      enabled: !!id, // id가 있을 때만 실행
+    });
+  };
+
 export const useGetHomework = (filter: HomeworkFilter) => {
     return useQuery({
         queryKey: ['homework', filter.grade, filter.class],

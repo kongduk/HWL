@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useGetHomework, useDeleteHomework } from '@/app/hooks/useHomework';
+import { useRouter } from 'next/navigation';
 import {
   DashboardContainer,
   AuthSection,
@@ -50,7 +51,12 @@ const WelcomeSection = ({ session }: { session: Session | null }) => {
 
 const HomeworkItem = ({ homework, currentUserId }: { homework: any, currentUserId: string }) => {
   const { mutate: deleteHomework } = useDeleteHomework();
+  const router = useRouter(); // Get router instance
   const isAuthor = homework.authorId === currentUserId;
+
+  const handleEditClick = () => {
+    router.push(`/homework/edit/${homework._id}`);
+  };
 
   return (
     <HomeworkCard>
@@ -115,16 +121,19 @@ const HomeworkItem = ({ homework, currentUserId }: { homework: any, currentUserI
             gap: '0.5rem',
             justifyContent: 'flex-end'
           }}>
-            <button style={{
-              padding: '0.4rem 0.8rem',
-              fontSize: '0.85rem',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              color: '#333',
-              backgroundColor: '#fff',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease'
-            }}>
+            <button
+              onClick={handleEditClick}
+              style={{
+                padding: '0.4rem 0.8rem',
+                fontSize: '0.85rem',
+                border: '1px solid #ddd',
+                borderRadius: '4px',
+                color: '#333',
+                backgroundColor: '#fff',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
               수정
             </button>
             <button
