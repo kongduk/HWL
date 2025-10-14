@@ -31,6 +31,7 @@ export const authOptions: NextAuthOptions = {
         token.refreshToken = account.refresh_token;
         token.expires_at = (account.expires_at ?? 0) * 1000;
         token.email = user.email; // Ensure token.email is set
+        token.picture = user.image;
         // Set initial values for new users
         token.nickname = user.name; // Use Google name as initial nickname
         token.grade = 1; // Default grade
@@ -85,36 +86,21 @@ export const authOptions: NextAuthOptions = {
     },
 
     async session({ session, token }) {
-        // Check for token errors
-        if (token?.error === "RefreshAccessTokenError") {
-          throw new Error("RefreshAccessTokenError");
-        }
-
-        try {
-          if (token?.email && session.user) {
-            const db = await getDb("user");
-            const userDoc = await db.collection("users").findOne({ email: token.email });
-      
-            if (userDoc) {
-              session.user.id = userDoc._id.toString();
-              session.user.name = userDoc.name;
-              session.user.email = userDoc.email;
-              session.user.image = userDoc.image;
-              session.user.nickname = userDoc.name;
-              session.user.grade = userDoc.grade;
-              session.user.class = userDoc.class;
-              session.user.isInitialized = userDoc.isInitialized;
-            }
-          }
-          
-          session.accessToken = token?.accessToken;
-          session.error = token?.error;
-          
-          return session;
-        } catch (error) {
-          console.error("Error in session callback:", error);
-          throw error;
-        }
+      if (token) {
+        session.user = {
+          id: token.id as string,
+          name: token.name,
+          email: token.email,
+          image: token.picture as string,
+          nickname: token.nickname as string,
+          grade: token.grade as number,
+          class: token.class as number,
+          isInitialized: token.isInitialized as boolean,
+        };
+        session.accessToken = token.accessToken;
+        session.error = token.error;
+      }
+      return session;
     },
     
     async redirect({ url, baseUrl }: { url:string; baseUrl:string }) {
